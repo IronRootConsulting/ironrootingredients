@@ -165,9 +165,7 @@ export function ContactForm() {
         body = {};
       }
       if (!response.ok || body.ok !== true) {
-        throw new Error(
-          body.error || "We could not send your message. Please try again or email us directly.",
-        );
+        throw new Error("We could not send your message. Please try again or email us directly.");
       }
       setStatus("sent");
     } catch (submitError) {

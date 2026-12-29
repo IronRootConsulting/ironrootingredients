@@ -30,8 +30,8 @@ jobs:
       # Switching to BASE=/ for the custom domain requires approval.
       - run: BASE=/ironrootingredients/ npm run build
         env:
-          VITE_QUOTE_ENDPOINT: ${{ vars.VITE_QUOTE_ENDPOINT }}
-          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_QUOTE_ENDPOINT: ${{ vars.VITE_QUOTE_ENDPOINT || 'https://iri-quote-form.ironrootconsulting.workers.dev/' }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAHH5tNpD-bWtrc1a' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
