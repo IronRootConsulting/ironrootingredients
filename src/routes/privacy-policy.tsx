@@ -89,6 +89,17 @@ function PrivacyPolicy() {
           for that check.
         </p>
         <p>
+          <strong>Company identification.</strong> We use Leadfeeder (by Dealfront) to match the IP
+          address of a visit to the name of the company that owns that network, so we can see which
+          businesses visit our site. We see company-level information only, such as the company
+          name, industry, and pages viewed. We do not use it to identify individual people. Learn
+          more at{" "}
+          <a href="https://www.leadfeeder.com/privacy/" className="underline">
+            https://www.leadfeeder.com/privacy/
+          </a>
+          .
+        </p>
+        <p>
           You can block or delete cookies in your browser settings. The site will still work if you
           do.
         </p>
