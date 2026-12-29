@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { trackGenerateLead, trackQuoteFormError, trackQuoteFormStart } from "@/lib/analytics";
 
 const categories = ["Tomato Products", "Oils", "Other"] as const;
 type Category = (typeof categories)[number];
@@ -110,26 +111,32 @@ export function ContactForm() {
     setError(null);
 
     if (!name || name.length > 120) {
+      trackQuoteFormError("validation");
       setError("Please enter your name (120 characters or fewer).");
       return;
     }
     if (company.length > 160) {
+      trackQuoteFormError("validation");
       setError("Company must be 160 characters or fewer.");
       return;
     }
     if (!email || email.length > 200 || !validEmail(email)) {
+      trackQuoteFormError("validation");
       setError("Please enter a valid email address.");
       return;
     }
     if (phone.length > 60) {
+      trackQuoteFormError("validation");
       setError("Phone must be 60 characters or fewer.");
       return;
     }
     if (!categories.includes(category)) {
+      trackQuoteFormError("validation");
       setError("Please choose a category.");
       return;
     }
     if (!message || message.length > 4000) {
+      trackQuoteFormError("validation");
       setError("Please enter a message (4000 characters or fewer).");
       return;
     }
@@ -138,11 +145,13 @@ export function ContactForm() {
       return;
     }
     if (!tokenRef.current) {
+      trackQuoteFormError("turnstile");
       setError("Please complete the verification check.");
       return;
     }
 
     setStatus("sending");
+    let serverFailed = false;
     try {
       const response = await fetch(quoteEndpoint, {
         method: "POST",
@@ -165,10 +174,14 @@ export function ContactForm() {
         body = {};
       }
       if (!response.ok || body.ok !== true) {
+        serverFailed = true;
+        trackQuoteFormError("server");
         throw new Error("We could not send your message. Please try again or email us directly.");
       }
+      trackGenerateLead(category);
       setStatus("sent");
     } catch (submitError) {
+      if (!serverFailed) trackQuoteFormError("network");
       setStatus("idle");
       setError(
         submitError instanceof Error
@@ -212,7 +225,12 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form
+      onSubmit={onSubmit}
+      onFocusCapture={trackQuoteFormStart}
+      onInput={trackQuoteFormStart}
+      className="space-y-5"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mono-label text-steel">
@@ -297,6 +315,8 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
+        data-cta="Request a Quote"
+        data-cta-location="contact"
         className="mono-label w-full bg-gold px-8 py-4 text-navy transition-colors hover:bg-gold-strong disabled:opacity-60 sm:w-auto"
       >
         {status === "sending" ? "Sending" : "Request a Quote"}

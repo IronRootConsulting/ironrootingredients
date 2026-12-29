@@ -1,4 +1,5 @@
 import type { ProductCategory } from "@/data/products";
+import { productLineFromCategory, trackProductGroupOpen } from "@/lib/analytics";
 
 export function ProductCategoryRow({
   category,
@@ -21,7 +22,15 @@ export function ProductCategoryRow({
 
         <div className="mt-8 space-y-3">
           {category.groups.map((group) => (
-            <details key={group.name} className="border border-border bg-white">
+            <details
+              key={group.name}
+              className="border border-border bg-white"
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  trackProductGroupOpen(productLineFromCategory(category.name), group.name);
+                }
+              }}
+            >
               <summary className="cursor-pointer px-5 py-5 font-serif text-xl text-navy marker:text-gold-strong md:px-6 md:text-2xl">
                 {group.name}
               </summary>

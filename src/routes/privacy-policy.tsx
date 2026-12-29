@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy-policy")({
 
 function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy Policy" updated="January 2026">
+    <LegalPage title="Privacy Policy" updated="December 29, 2026">
       <p>
         IronRoot Ingredients, a DBA of IronRoot Consulting LLC, respects the privacy of everyone who
         visits this website. This policy explains what information we collect, why we collect it,
@@ -33,10 +33,12 @@ function PrivacyPolicy() {
       <div className="space-y-4">
         <LegalHeading>Information We Collect</LegalHeading>
         <p>
-          We collect only the information you choose to submit through the contact form on this
-          website: your name, company, email address, phone number, category of interest, and the
-          message you write. We do not require you to create an account, and we do not ask for
-          payment information through this website.
+          We collect the information you choose to submit through the contact form on this website:
+          your name, company, email address, phone number, category of interest, and the message you
+          write. We also collect some information automatically when you visit, such as the pages
+          you view, how you move through the site, your browser and device type, and your general
+          location, as described under Cookies and Analytics below. We do not require you to create
+          an account, and we do not ask for payment information through this website.
         </p>
       </div>
 
@@ -55,16 +57,40 @@ function PrivacyPolicy() {
         <p>
           Submissions are delivered to our business email address through a third-party email
           delivery provider and are retained in our business email records. We do not sell, rent, or
-          trade your information to third parties. We share it only with service providers that make
-          this website and our email function, or where we are required to do so by law.
+          trade your information to third parties. We share it only with service providers that run
+          this website, our contact form, our email delivery, and the analytics tools described
+          below, or where we are required to do so by law.
         </p>
       </div>
 
       <div className="space-y-4">
         <LegalHeading>Cookies and Analytics</LegalHeading>
         <p>
-          This website does not use advertising cookies or sell browsing data. Any technical data
-          collected by our hosting provider is used solely to keep the site available and secure.
+          This website uses a small number of tools to understand how visitors use the site and to
+          keep it secure. We do not use advertising cookies, and we do not sell browsing data.
+        </p>
+        <p>
+          <strong>Google Analytics.</strong> We use Google Analytics to see how many people visit
+          and which pages they view. Google Analytics uses cookies and collects information such as
+          pages viewed, time on site, browser and device type, and general location. You can learn
+          more at{" "}
+          <a href="https://policies.google.com/privacy" className="underline">
+            https://policies.google.com/privacy
+          </a>{" "}
+          and opt out with Google's browser add-on at{" "}
+          <a href="https://tools.google.com/dlpage/gaoptout" className="underline">
+            https://tools.google.com/dlpage/gaoptout
+          </a>
+          .
+        </p>
+        <p>
+          <strong>Spam protection.</strong> Our contact form uses Cloudflare Turnstile to check that
+          a real person is submitting it. Turnstile may collect basic browser and device information
+          for that check.
+        </p>
+        <p>
+          You can block or delete cookies in your browser settings. The site will still work if you
+          do.
         </p>
       </div>
 

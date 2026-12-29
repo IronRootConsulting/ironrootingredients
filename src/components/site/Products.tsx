@@ -32,6 +32,8 @@ export function Products() {
         <div className="shell pt-14">
           <a
             href="#contact"
+            data-cta="Request a Quote"
+            data-cta-location="products"
             className="mono-label inline-block bg-gold px-8 py-4 text-navy transition-colors hover:bg-gold-strong"
           >
             Request a Quote

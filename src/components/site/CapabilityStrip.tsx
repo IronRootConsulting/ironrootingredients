@@ -23,7 +23,7 @@ const capabilities = [
 
 export function CapabilityStrip() {
   return (
-    <section className="bg-white section-pad">
+    <section id="capabilities" className="bg-white section-pad">
       <div className="shell grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         {capabilities.map((item) => (
           <div key={item.number} className="border-t border-border pt-6">

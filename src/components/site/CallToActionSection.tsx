@@ -1,6 +1,6 @@
 export function CallToActionSection() {
   return (
-    <section className="relative isolate overflow-hidden bg-navy">
+    <section id="cta" className="relative isolate overflow-hidden bg-navy">
       <img
         src={`${import.meta.env.BASE_URL}warehouse-band.jpg`}
         alt="Ingredient drums, totes, and pallets stacked in a distribution warehouse aisle"
@@ -22,6 +22,8 @@ export function CallToActionSection() {
         </h2>
         <a
           href="#contact"
+          data-cta="Request a Quote"
+          data-cta-location="cta"
           className="mono-label mt-9 inline-block bg-gold px-8 py-4 text-navy transition-colors hover:bg-gold-strong"
         >
           Request a Quote

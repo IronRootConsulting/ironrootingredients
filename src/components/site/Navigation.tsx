@@ -41,6 +41,8 @@ export function Navigation() {
           ))}
           <a
             href="#contact"
+            data-cta="Request a Quote"
+            data-cta-location="navigation"
             className="mono-label bg-gold px-5 py-3 text-navy transition-colors hover:bg-gold-strong"
           >
             Request a Quote
@@ -73,6 +75,8 @@ export function Navigation() {
             ))}
             <a
               href="#contact"
+              data-cta="Request a Quote"
+              data-cta-location="navigation"
               onClick={() => setOpen(false)}
               className="mono-label mt-2 bg-gold px-5 py-3 text-center text-navy"
             >

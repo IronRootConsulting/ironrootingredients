@@ -2,7 +2,7 @@ const badges = ["Kosher (select products)", "USDA Organic (select products)"];
 
 export function CertificationsStrip() {
   return (
-    <section className="bg-concrete border-y border-border py-12">
+    <section id="certifications" className="bg-concrete border-y border-border py-12">
       <div className="shell">
         <p className="mono-label text-steel">Quality Standards</p>
         <div className="mt-6 grid grid-cols-2 gap-4">

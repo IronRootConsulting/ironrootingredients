@@ -32,12 +32,16 @@ export function Hero() {
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <a
             href="#contact"
+            data-cta="Request a Quote"
+            data-cta-location="hero"
             className="mono-label bg-gold px-8 py-4 text-center text-navy transition-colors hover:bg-gold-strong"
           >
             Request a Quote
           </a>
           <a
             href="#products"
+            data-cta="See What We Represent"
+            data-cta-location="hero"
             className="mono-label border border-white/60 px-8 py-4 text-center text-white transition-colors hover:border-gold hover:text-gold"
           >
             See What We Represent
