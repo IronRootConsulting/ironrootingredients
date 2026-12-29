@@ -84,6 +84,17 @@ function PrivacyPolicy() {
           .
         </p>
         <p>
+          <strong>Microsoft Clarity.</strong> We use Microsoft Clarity to see how visitors use our
+          site, through session recordings and heatmaps that show clicks, scrolling, and mouse
+          movement. Clarity masks what you type into form fields by default, so we don't see your
+          form entries in recordings. Clarity uses cookies and similar technology. Microsoft
+          collects this usage data and may use it as described in the Microsoft Privacy Statement at{" "}
+          <a href="https://www.microsoft.com/privacy/privacystatement" className="underline">
+            https://www.microsoft.com/privacy/privacystatement
+          </a>
+          .
+        </p>
+        <p>
           <strong>Spam protection.</strong> Our contact form uses Cloudflare Turnstile to check that
           a real person is submitting it. Turnstile may collect basic browser and device information
           for that check.

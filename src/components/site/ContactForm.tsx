@@ -243,6 +243,7 @@ export function ContactForm() {
   return (
     <form
       noValidate
+      data-clarity-mask="true"
       onSubmit={onSubmit}
       onFocusCapture={trackQuoteFormStart}
       onInput={trackQuoteFormStart}
