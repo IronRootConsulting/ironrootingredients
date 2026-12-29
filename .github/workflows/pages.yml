@@ -25,10 +25,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Preview build under /ironrootingredients/. This strips public/CNAME from dist
-      # and adds a noindex robots meta tag.
-      # Switching to BASE=/ for the custom domain requires approval.
-      - run: BASE=/ironrootingredients/ npm run build
+      # Live custom-domain build for ironrootingredients.com.
+      - run: npm run build
         env:
           VITE_QUOTE_ENDPOINT: ${{ vars.VITE_QUOTE_ENDPOINT || 'https://iri-quote-form.ironrootconsulting.workers.dev/' }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAHH5tNpD-bWtrc1a' }}
