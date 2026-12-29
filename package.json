@@ -9,7 +9,7 @@
     "build:preview": "BASE=/ironrootingredients/ npm run build",
     "preview": "npx serve dist -l 4173",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test src/lib/analytics.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/analytics.test.ts src/lib/quote-form.test.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

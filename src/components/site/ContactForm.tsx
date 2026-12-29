@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { trackGenerateLead, trackQuoteFormError, trackQuoteFormStart } from "@/lib/analytics";
+import {
+  EMAIL_ERROR,
+  GENERIC_SEND_ERROR,
+  PHONE_ERROR,
+  caretAfterPhoneFormat,
+  formatPhoneInput,
+  isCompleteEmail,
+  isValidOptionalPhone,
+  messageForWorkerError,
+  workerErrorType,
+} from "@/lib/quote-form";
 
 const categories = ["Tomato Products", "Oils", "Other"] as const;
 type Category = (typeof categories)[number];
@@ -55,16 +66,16 @@ function loadTurnstile(): Promise<TurnstileApi> {
   });
 }
 
-function validEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
   const widgetHost = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const tokenRef = useRef("");
+  const phoneInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!formConfigured || !widgetHost.current) return;
@@ -97,47 +108,62 @@ export function ContactForm() {
     };
   }, []);
 
+  function resetTurnstile() {
+    tokenRef.current = "";
+    if (widgetId.current && window.turnstile) {
+      window.turnstile.reset(widgetId.current);
+    }
+  }
+
+  function failSubmit(
+    message: string,
+    errorType: "validation" | "turnstile" | "server" | "network",
+  ) {
+    trackQuoteFormError(errorType);
+    setError(message);
+    setStatus("idle");
+    resetTurnstile();
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") ?? "").trim();
     const company = String(form.get("company") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
-    const phone = String(form.get("phone") ?? "").trim();
+    const phoneValue = phone.trim();
     const category = String(form.get("category") ?? "") as Category;
     const message = String(form.get("message") ?? "").trim();
     const website = String(form.get("website") ?? "");
 
     setError(null);
+    setEmailError(null);
+    setPhoneError(null);
 
     if (!name || name.length > 120) {
-      trackQuoteFormError("validation");
-      setError("Please enter your name (120 characters or fewer).");
+      failSubmit("Please enter your name (120 characters or fewer).", "validation");
       return;
     }
     if (company.length > 160) {
-      trackQuoteFormError("validation");
-      setError("Company must be 160 characters or fewer.");
+      failSubmit("Company must be 160 characters or fewer.", "validation");
       return;
     }
-    if (!email || email.length > 200 || !validEmail(email)) {
-      trackQuoteFormError("validation");
-      setError("Please enter a valid email address.");
+    if (!isCompleteEmail(email)) {
+      setEmailError(EMAIL_ERROR);
+      failSubmit(EMAIL_ERROR, "validation");
       return;
     }
-    if (phone.length > 60) {
-      trackQuoteFormError("validation");
-      setError("Phone must be 60 characters or fewer.");
+    if (!isValidOptionalPhone(phoneValue)) {
+      setPhoneError(PHONE_ERROR);
+      failSubmit(PHONE_ERROR, "validation");
       return;
     }
     if (!categories.includes(category)) {
-      trackQuoteFormError("validation");
-      setError("Please choose a category.");
+      failSubmit("Please choose a category.", "validation");
       return;
     }
     if (!message || message.length > 4000) {
-      trackQuoteFormError("validation");
-      setError("Please enter a message (4000 characters or fewer).");
+      failSubmit("Please enter a message (4000 characters or fewer).", "validation");
       return;
     }
     if (website.trim() !== "") {
@@ -145,13 +171,11 @@ export function ContactForm() {
       return;
     }
     if (!tokenRef.current) {
-      trackQuoteFormError("turnstile");
-      setError("Please complete the verification check.");
+      failSubmit("Please complete the verification check.", "turnstile");
       return;
     }
 
     setStatus("sending");
-    let serverFailed = false;
     try {
       const response = await fetch(quoteEndpoint, {
         method: "POST",
@@ -160,7 +184,7 @@ export function ContactForm() {
           name,
           company,
           email,
-          phone,
+          phone: phoneValue,
           category,
           message,
           turnstileToken: tokenRef.current,
@@ -174,24 +198,16 @@ export function ContactForm() {
         body = {};
       }
       if (!response.ok || body.ok !== true) {
-        serverFailed = true;
-        trackQuoteFormError("server");
-        throw new Error("We could not send your message. Please try again or email us directly.");
+        const friendly = messageForWorkerError(response.status, body.error);
+        if (friendly === EMAIL_ERROR) setEmailError(EMAIL_ERROR);
+        if (friendly === PHONE_ERROR) setPhoneError(PHONE_ERROR);
+        failSubmit(friendly, workerErrorType(response.status, body.error));
+        return;
       }
       trackGenerateLead(category);
       setStatus("sent");
-    } catch (submitError) {
-      if (!serverFailed) trackQuoteFormError("network");
-      setStatus("idle");
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Something went wrong. Please try again.",
-      );
-      if (widgetId.current && window.turnstile) {
-        window.turnstile.reset(widgetId.current);
-        tokenRef.current = "";
-      }
+    } catch {
+      failSubmit(GENERIC_SEND_ERROR, "network");
     }
   }
 
@@ -226,6 +242,7 @@ export function ContactForm() {
 
   return (
     <form
+      noValidate
       onSubmit={onSubmit}
       onFocusCapture={trackQuoteFormStart}
       onInput={trackQuoteFormStart}
@@ -254,20 +271,55 @@ export function ContactForm() {
             type="email"
             required
             maxLength={200}
+            aria-invalid={emailError ? true : undefined}
+            aria-describedby={emailError ? "email-error" : undefined}
+            onBlur={(event) => {
+              const value = event.currentTarget.value.trim();
+              setEmailError(value && !isCompleteEmail(value) ? EMAIL_ERROR : null);
+            }}
             className={"mt-2 " + fieldClass}
           />
+          {emailError ? (
+            <p id="email-error" className="mt-2 text-sm text-destructive">
+              {emailError}
+            </p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="phone" className="mono-label text-steel">
             Phone
           </label>
           <input
+            ref={phoneInputRef}
             id="phone"
             name="phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             maxLength={60}
+            value={phone}
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError ? "phone-error" : undefined}
+            onChange={(event) => {
+              const raw = event.currentTarget.value;
+              const caret = event.currentTarget.selectionStart ?? raw.length;
+              const formatted = formatPhoneInput(raw);
+              setPhone(formatted);
+              const nextCaret = caretAfterPhoneFormat(raw, formatted, caret);
+              requestAnimationFrame(() => {
+                phoneInputRef.current?.setSelectionRange(nextCaret, nextCaret);
+              });
+            }}
+            onBlur={() => {
+              setPhoneError(phone && !isValidOptionalPhone(phone) ? PHONE_ERROR : null);
+            }}
             className={"mt-2 " + fieldClass}
           />
+          {phoneError ? (
+            <p id="phone-error" className="mt-2 text-sm text-destructive">
+              {phoneError}
+            </p>
+          ) : null}
         </div>
       </div>
 
